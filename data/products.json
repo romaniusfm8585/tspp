@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "name": "Ноутбук Asus VivoBook",
+    "description": "Для навчання та роботи.",
+    "price": 35000,
+    "available": true
+  },
+  {
+    "id": 2,
+    "name": "Монітор 27\" IPS",
+    "description": "27-дюймовий IPS-монітор.",
+    "price": 9500,
+    "available": true
+  },
+  {
+    "id": 3,
+    "name": "Клавіатура механічна",
+    "description": "Механічна клавіатура з підсвіткою.",
+    "price": 2500,
+    "available": false
+  },
+  {
+    "id": 4,
+    "name": "Бездротова миша",
+    "description": "Ергономічна бездротова миша.",
+    "price": 1300,
+    "available": true
+  }
+]

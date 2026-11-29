@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechStore — Менеджер завдань та замовлень</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <h1>TechStore</h1>
+        <p class="subtitle">Система керування завданнями та замовленнями інтернет-магазину</p>
+      </div>
+      <div id="user-panel" class="user-panel hidden">
+        <span id="user-greeting" class="user-badge"></span>
+        <button type="button" id="logout-btn" class="btn btn-light">Вийти</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Екран завантаження -->
+    <div id="loading-banner" class="banner banner-info">Завантаження даних...</div>
+
+    <!-- Глобальне повідомлення про помилку або успіх -->
+    <div id="global-alert" class="banner hidden" role="alert"></div>
+
+    <!-- ЕКРАН АВТЕНТИФІКАЦІЇ (Вхід та Реєстрація) -->
+    <section id="auth-section" class="auth-wrapper hidden" aria-label="Автентифікація">
+      <div class="card auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" data-tab="login">Вхід</button>
+          <button type="button" class="auth-tab" data-tab="register">Реєстрація</button>
+        </div>
+
+        <!-- Форма входу -->
+        <form id="login-form" class="auth-form" novalidate>
+          <h2>Вхід в обліковий запис</h2>
+          <p class="form-hint">Увійдіть, щоб працювати зі своїми завданнями та замовленнями.</p>
+          <div class="form-group">
+            <label for="login-email">Електронна адреса</label>
+            <input type="email" id="login-email" required placeholder="student@example.com" autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label for="login-password">Пароль</label>
+            <input type="password" id="login-password" required placeholder="Введіть пароль" autocomplete="current-password">
+          </div>
+          <p id="login-error" class="error-text" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-full">Увійти</button>
+        </form>
+
+        <!-- Форма реєстрації -->
+        <form id="register-form" class="auth-form hidden" novalidate>
+          <h2>Створення облікового запису</h2>
+          <p class="form-hint">Кожен користувач має ізольований список власних записів.</p>
+          <div class="form-group">
+            <label for="reg-name">Ім'я</label>
+            <input type="text" id="reg-name" required placeholder="Наприклад: Роман" autocomplete="name">
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Електронна адреса</label>
+            <input type="email" id="reg-email" required placeholder="roman@example.com" autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Пароль (мінімум 6 символів)</label>
+            <input type="password" id="reg-password" required placeholder="Придумайте пароль" autocomplete="new-password">
+          </div>
+          <div class="form-group">
+            <label for="reg-confirm">Підтвердження пароля</label>
+            <input type="password" id="reg-confirm" required placeholder="Повторіть пароль" autocomplete="new-password">
+          </div>
+          <p id="register-error" class="error-text" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-full">Зареєструватися</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ОСНОВНИЙ ЕКРАН ЗАСТОСУНКУ (Доступний лише авторизованому користувачу) -->
+    <div id="app-section" class="app-grid hidden">
+      <!-- Ліва колонка: Форма створення/редагування та швидкий каталог -->
+      <aside class="sidebar">
+        <section class="card">
+          <h2 id="task-form-heading">Нове завдання</h2>
+          <form id="task-form" novalidate>
+            <div class="form-group">
+              <label for="task-title">Назва *</label>
+              <input type="text" id="task-title" placeholder="Наприклад: Підготувати замовлення #105" required>
+            </div>
+            <div class="form-group">
+              <label for="task-desc">Опис</label>
+              <textarea id="task-desc" rows="3" placeholder="Деталі завдання або комплектації..."></textarea>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="task-due">Термін виконання *</label>
+                <input type="date" id="task-due" required>
+              </div>
+              <div class="form-group">
+                <label for="task-priority">Пріоритет *</label>
+                <select id="task-priority">
+                  <option value="low">Низький</option>
+                  <option value="medium" selected>Середній</option>
+                  <option value="high">Високий</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="task-category">Категорія *</label>
+              <select id="task-category"></select>
+            </div>
+            <p id="task-form-error" class="error-text" role="alert"></p>
+            <div class="form-actions">
+              <button type="submit" id="save-task-btn" class="btn btn-primary">Створити завдання</button>
+              <button type="button" id="cancel-edit-btn" class="btn btn-secondary hidden">Скасувати</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Швидке створення завдання з каталогу TechStore -->
+        <section class="card catalog-mini">
+          <h3>Каталог товарів TechStore</h3>
+          <p class="form-hint">Натисніть «В роботу», щоб підставити товар у форму завдання.</p>
+          <div id="mini-products-list" class="mini-products"></div>
+        </section>
+      </aside>
+
+      <!-- Права колонка: Пошук, фільтри, сортування та список завдань -->
+      <section class="main-panel">
+        <div class="card">
+          <div class="panel-header">
+            <h2>Мої завдання та замовлення</h2>
+            <div id="tasks-stats" class="stats-pill">Усього: 0 | Активних: 0 | Виконаних: 0</div>
+          </div>
+
+          <!-- Панель пошуку, фільтрів та сортування -->
+          <div class="filters-grid">
+            <div class="form-group">
+              <label for="filter-search">Пошук за назвою</label>
+              <input type="search" id="filter-search" placeholder="Введіть слово для пошуку...">
+            </div>
+            <div class="form-group">
+              <label for="filter-status">Стан</label>
+              <select id="filter-status">
+                <option value="all">Усі стани</option>
+                <option value="active">Активні</option>
+                <option value="completed">Виконані</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="filter-category">Категорія</label>
+              <select id="filter-category">
+                <option value="all">Усі категорії</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="filter-priority">Пріоритет</label>
+              <select id="filter-priority">
+                <option value="all">Усі пріоритети</option>
+                <option value="high">Високий</option>
+                <option value="medium">Середній</option>
+                <option value="low">Низький</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sort-select">Сортування</label>
+              <select id="sort-select">
+                <option value="due_date_asc">Термін: спочатку найближчі</option>
+                <option value="due_date_desc">Термін: спочатку пізніші</option>
+                <option value="priority_desc">Пріоритет: від високого до низького</option>
+                <option value="priority_asc">Пріоритет: від низького до високого</option>
+              </select>
+            </div>
+            <div class="form-group filter-reset-wrap">
+              <button type="button" id="reset-filters-btn" class="btn btn-secondary">Скинути фільтри</button>
+            </div>
+          </div>
+
+          <!-- Список завдань -->
+          <div id="tasks-loading" class="state-box hidden">Оновлення списку завдань...</div>
+          <div id="tasks-empty" class="state-box hidden"></div>
+          <ul id="tasks-list" class="tasks-list"></ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
